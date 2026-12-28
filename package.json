@@ -1,0 +1,16 @@
+{
+  "name": "job-search-api",
+  "private": true,
+  "type": "module",
+  "workspaces": ["backend", "frontend"],
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "dev:api": "npm run dev -w backend",
+    "dev:web": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm test -w backend",
+    "demo": "npm run demo -w backend",
+    "benchmark": "npm run benchmark -w backend"
+  }
+}
