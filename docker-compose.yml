@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: jobs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only}
+      POSTGRES_DB: jobsearch
+    # 127.0.0.1 = only this laptop can connect, not the rest of the network.
+    ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
+    volumes: ["db-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "jobs", "-d", "jobsearch"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: { context: ., target: app }
+    init: true
+    environment:
+      DATABASE_URL: postgres://jobs:${POSTGRES_PASSWORD:-local_dev_only}@db:5432/jobsearch
+      SEED_JOBS: ${SEED_JOBS:-50000}
+      RATE_LIMIT_CAPACITY: ${RATE_LIMIT_CAPACITY:-20}
+      RATE_LIMIT_REFILL_PER_SECOND: ${RATE_LIMIT_REFILL_PER_SECOND:-1}
+    ports: ["127.0.0.1:${APP_PORT:-3000}:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 3s
+      timeout: 6s
+      retries: 20
+      start_period: 30s
+
+  # Only starts when you ask for it: docker compose run --rm test
+  test:
+    profiles: ["test"]
+    build: { context: ., target: test }
+    environment:
+      DATABASE_URL: postgres://jobs:${POSTGRES_PASSWORD:-local_dev_only}@db:5432/jobsearch
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  db-data:
