@@ -1,0 +1,28 @@
+{
+  "name": "backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.ts",
+    "dev": "node --watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "demo": "node src/scripts/demo.ts",
+    "benchmark": "node src/scripts/benchmark.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "11.0.0",
+    "@fastify/swagger": "9.10.0",
+    "@fastify/swagger-ui": "6.1.5",
+    "@fastify/type-provider-typebox": "6.3.1",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "typebox": "1.4.13"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
